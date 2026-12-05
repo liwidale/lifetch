@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -70,6 +70,10 @@ try {
     }
 
     Write-Host "Installed LiFetch $tag to $exeDest."
+    $resolved = Get-Command lifetch -ErrorAction SilentlyContinue
+    if ($resolved -and $resolved.Source -and ($resolved.Source.ToLowerInvariant() -ne $exeDest.ToLowerInvariant())) {
+        Write-Host "warning: another lifetch binary at '$($resolved.Source)' appears earlier in PATH — remove it so the installed copy runs."
+    }
     Write-Host "Run 'lifetch' to start, or 'lifetch ui' to open the configurator."
 } finally {
     if (Test-Path $TempDir) {
