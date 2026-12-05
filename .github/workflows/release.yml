@@ -32,7 +32,7 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $archive = "lifetch-$tag-windows-x86_64.zip"
-          Compress-Archive -Path target/release/lifetch.exe, README.md -DestinationPath $archive
+          Compress-Archive -Path target/release/lifetch.exe, install.cmd, README.md -DestinationPath $archive
           $hash = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLower()
           "$hash  $archive" | Out-File -FilePath checksums.txt -Encoding ascii
 

@@ -5,6 +5,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/liwidale/lifetch/releases/latest">
+    <img src="https://shieldcn.dev/github/release/liwidale/lifetch.svg?color=a87855&labelTextColor=000000&valueColor=000000&logoColor=000000" alt="Latest release">
+  </a>
   <img src="https://shieldcn.dev/github/ci/liwidale/lifetch.svg?color=0a0a0a&labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="CI status">
   <img src="https://shieldcn.dev/badge/platform-Windows%2010%2F11-0a0a0a.svg?labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="Windows 10 and 11 platform">
   <img src="https://shieldcn.dev/badge/built%20with-Rust-0a0a0a.svg?labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="Built with Rust">
@@ -28,13 +31,23 @@ Most terminal fetch utilities treat Windows as an afterthought by shelling out t
 
 ## Installation
 
-Build the release binary with Cargo on Windows 10 or Windows 11:
+### One-line install (PowerShell)
+
+Run this command in PowerShell on Windows 10 or Windows 11. It downloads the latest release, verifies the SHA-256 checksum, installs `lifetch.exe` into `%LOCALAPPDATA%\Programs\lifetch` and adds it to your user `PATH` with no administrator privileges required:
 
 ```powershell
-cargo build --release
+irm https://raw.githubusercontent.com/liwidale/lifetch/main/install.ps1 | iex
 ```
 
-The standalone executable is written to `target\release\lifetch.exe`. Place it on your `PATH` or run it directly from any terminal.
+To uninstall:
+
+```powershell
+irm https://raw.githubusercontent.com/liwidale/lifetch/main/uninstall.ps1 | iex
+```
+
+### Direct download
+
+Download the latest `lifetch-v*-windows-x86_64.zip` archive from [GitHub Releases](https://github.com/liwidale/lifetch/releases/latest), extract it and double-click `install.cmd` — or run `lifetch.exe` directly as a portable binary.
 
 ## What you get
 
