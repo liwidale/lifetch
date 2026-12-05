@@ -11,6 +11,7 @@
   <img src="https://shieldcn.dev/github/ci/liwidale/lifetch.svg?color=0a0a0a&labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="CI status">
   <img src="https://shieldcn.dev/badge/platform-Windows%2010%2F11-0a0a0a.svg?labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="Windows 10 and 11 platform">
   <img src="https://shieldcn.dev/badge/built%20with-Rust-0a0a0a.svg?labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="Built with Rust">
+  <img src="https://shieldcn.dev/github/license/liwidale/lifetch.svg?color=0a0a0a&labelTextColor=8f8f8f&valueColor=ffffff&logoColor=a87855" alt="MIT license">
 </p>
 
 <p align="center">
@@ -28,6 +29,7 @@ Most terminal fetch utilities treat Windows as an afterthought by shelling out t
 - [Configuration](#configuration)
 - [Building from source](#building-from-source)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## Installation
 
@@ -112,5 +114,9 @@ cargo build --release
 ## Contributing
 
 Issues and pull requests are welcome. Keep changes focused, format code with `cargo fmt`, ensure `cargo test` passes with zero warnings and avoid adding unsolicited network calls or non-Windows dependencies.
+
+## License
+
+[MIT](LICENSE) © 2026 Liwidale
 
 <p align="center"><sub>ゝ made by <a href="https://github.com/liwidale">liwidale</a></sub></p>

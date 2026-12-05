@@ -3,6 +3,7 @@ name = "lifetch"
 version = "0.2.0"
 edition = "2021"
 authors = ["Liwidale"]
+license = "MIT"
 description = "Customizable Windows-native system information fetch tool."
 keywords = ["windows", "neofetch", "sysinfo", "cli", "tui"]
 categories = ["command-line-utilities"]
