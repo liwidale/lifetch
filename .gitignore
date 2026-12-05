@@ -1,0 +1,9 @@
+/target/
+*.pdb
+*.tmp
+test.svg
+test.html
+AGENTS.md
+CLAUDE.md
+tone/
+PROMPT.md
