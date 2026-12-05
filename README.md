@@ -14,9 +14,9 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/preview.png" width="800" alt="LiFetch displaying Windows 11 system and hardware cards next to a gradient logo in Windows Terminal">
+  <img src=".github/assets/preview.png" width="800" alt="LiFetch running in Windows Terminal with a custom crimson Braille logo alongside system, hardware and media cards">
 </p>
-<p align="center"><sub>Catppuccin Mocha preset with rounded cards, gradient logo and smooth progress bars.</sub></p>
+<p align="center"><sub>Custom crimson ASCII logo, header and labels configured in lifetch ui with live NVML GPU sensors, media playback and sharp bordered cards.</sub></p>
 
 Most terminal fetch utilities treat Windows as an afterthought by shelling out to slow WMI scripts and shipping rigid two-column layouts. `lifetch` queries native Win32, Registry, DXGI, WLAN, DWM and WinRT APIs in parallel and lets you customize every section, template, border, icon pack, logo and color scheme from a TOML file or an interactive terminal studio.
 
@@ -55,7 +55,7 @@ Download the latest `lifetch-v*-windows-x86_64.zip` archive from [GitHub Release
 - **Parallel collection with TTL caching.** Active modules run concurrently with per-module timeouts and disk caching in `%LOCALAPPDATA%\lifetch\cache`, keeping default runs fast without blocking on slow probes.
 - **Modular layouts and templates.** Arrange modules into titled cards, classic rows or minimal blocks with `rounded`, `sharp`, `double`, `thick`, `ascii` or `none` borders, inline progress bars, conditionals and TrueColor gradients.
 - **Built-in art and terminal image rendering.** Pick from 10 built-in Windows logos, load `.txt` or `.ans` art files, or render PNG, JPEG and WebP images via Sixel with universal TrueColor half-block fallback.
-- **Interactive TUI studio.** Run `lifetch ui` to switch themes, reposition logos, toggle or reorder modules, adjust icon packs and preview changes live before writing `config.toml`.
+- **Interactive TUI studio.** Run `lifetch ui` to switch themes, drag and drop images or ASCII art onto the window, pick files from Windows Explorer, toggle or reorder modules, enter custom hex colors for accent, header, logo, labels and borders, set a personal quote and preview changes live before saving `config.toml`.
 - **Portable theme bundles and visual exports.** Share styling with `lifetch theme export` and `lifetch theme import`, emit structured JSON with `--json`, or export cards to standalone SVG and HTML.
 
 ## Usage

@@ -32,6 +32,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#A6E3A1".into(),
                 warn: "#F9E2AF".into(),
                 crit: "#F38BA8".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:win11".into(),
@@ -71,6 +72,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#9ECE6A".into(),
                 warn: "#E0AF68".into(),
                 crit: "#F7768E".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:win11".into(),
@@ -110,6 +112,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#B8BB26".into(),
                 warn: "#FABD2F".into(),
                 crit: "#FB4934".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:win10".into(),
@@ -149,6 +152,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#50FA7B".into(),
                 warn: "#F1FA8C".into(),
                 crit: "#FF5555".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:win11".into(),
@@ -188,6 +192,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#A3BE8C".into(),
                 warn: "#EBCB8B".into(),
                 crit: "#BF616A".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:windows-minimal".into(),
@@ -227,6 +232,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#00FF9F".into(),
                 warn: "#FCEE09".into(),
                 crit: "#FF003C".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:terminal".into(),
@@ -258,6 +264,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 primary: "#E5E7EB".into(),
                 secondary: "#9CA3AF".into(),
                 accent: "#A87855".into(),
+                header: "accent".into(),
                 label: "#A87855".into(),
                 value: "#F3F4F6".into(),
                 border: "#374151".into(),
@@ -300,6 +307,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 primary: "#008080".into(),
                 secondary: "#C0C0C0".into(),
                 accent: "#00B4B4".into(),
+                header: "accent".into(),
                 label: "#00D4D4".into(),
                 value: "#E5E7EB".into(),
                 border: "#808080".into(),
@@ -348,6 +356,7 @@ pub fn builtin_themes() -> Vec<ThemeBundle> {
                 ok: "#34D399".into(),
                 warn: "#FBBF24".into(),
                 crit: "#F87171".into(),
+                ..ColorConfig::default()
             },
             logo: LogoConfig {
                 source: "builtin:rust-win".into(),

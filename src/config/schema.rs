@@ -60,6 +60,7 @@ pub struct ColorConfig {
     pub primary: String,
     pub secondary: String,
     pub accent: String,
+    pub header: String,
     pub label: String,
     pub value: String,
     pub border: String,
@@ -76,6 +77,7 @@ impl Default for ColorConfig {
             primary: "windows".to_string(),
             secondary: "#818CF8".to_string(),
             accent: "windows".to_string(),
+            header: "gradient".to_string(),
             label: "windows".to_string(),
             value: "#E5E7EB".to_string(),
             border: "#4B5563".to_string(),
@@ -99,6 +101,7 @@ pub struct LogoConfig {
     pub padding_right: usize,
     pub align: String,
     pub color_mode: String,
+    pub color: String,
     pub gradient: Vec<String>,
 }
 
@@ -113,6 +116,7 @@ impl Default for LogoConfig {
             padding_right: 3,
             align: "top".to_string(),
             color_mode: "gradient".to_string(),
+            color: String::new(),
             gradient: vec!["#38BDF8".to_string(), "#818CF8".to_string()],
         }
     }
@@ -197,6 +201,7 @@ pub struct ModulesOptions {
     pub weather_units: String,
     pub countdown_label: String,
     pub countdown_target: String,
+    pub custom_quote: String,
     pub quotes: Vec<String>,
     pub disk_drives: Vec<String>,
     pub hide_virtual_disks: bool,
@@ -209,6 +214,7 @@ impl Default for ModulesOptions {
             weather_units: "C".to_string(),
             countdown_label: "New Year".to_string(),
             countdown_target: "2027-01-01".to_string(),
+            custom_quote: String::new(),
             quotes: vec![
                 "Make it work, make it right, make it fast.".to_string(),
                 "Simplicity is prerequisite for reliability.".to_string(),

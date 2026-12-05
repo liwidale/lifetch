@@ -1,7 +1,7 @@
 use std::env;
 use std::sync::OnceLock;
 
-use unicode_width::UnicodeWidthStr;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
@@ -316,6 +316,54 @@ pub fn visible_width(input: &str) -> usize {
     UnicodeWidthStr::width(strip_ansi(input).as_str())
 }
 
+pub fn truncate_ansi(input: &str, max_width: usize) -> String {
+    if visible_width(input) <= max_width {
+        return input.to_string();
+    }
+    if max_width == 0 {
+        return String::new();
+    }
+    let target = max_width.saturating_sub(1);
+    let mut out = String::with_capacity(input.len());
+    let mut width = 0usize;
+    let mut has_ansi = false;
+    let mut chars = input.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            has_ansi = true;
+            out.push(c);
+            if let Some(&next) = chars.peek() {
+                if next == '[' {
+                    out.push(chars.next().unwrap());
+                    for sc in chars.by_ref() {
+                        out.push(sc);
+                        if ('@'..='~').contains(&sc) {
+                            break;
+                        }
+                    }
+                    continue;
+                }
+            }
+            continue;
+        }
+        let cw = UnicodeWidthChar::width(c).unwrap_or(0);
+        if width + cw > target {
+            break;
+        }
+        out.push(c);
+        width += cw;
+    }
+
+    if max_width >= 1 {
+        out.push('…');
+    }
+    if has_ansi {
+        out.push_str("\x1b[0m");
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -338,5 +386,14 @@ mod tests {
     fn gradient_interpolation_midpoint() {
         let stops = [Rgb::new(0, 0, 0), Rgb::new(100, 200, 50)];
         assert_eq!(interpolate_gradient(&stops, 0.5), Rgb::new(50, 100, 25));
+    }
+
+    #[test]
+    fn truncate_ansi_preserves_width_limit_and_resets_color() {
+        let styled = "\x1b[38;2;56;189;248mAMD Ryzen 7 5700X3D 8-Core Processor\x1b[0m";
+        let cut = truncate_ansi(styled, 15);
+        assert!(visible_width(&cut) <= 15);
+        assert!(cut.ends_with("\x1b[0m"));
+        assert!(strip_ansi(&cut).ends_with('…'));
     }
 }

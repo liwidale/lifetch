@@ -84,6 +84,7 @@ cache_enabled = true
 primary = "windows"
 secondary = "#818CF8"
 accent = "windows"
+header = "gradient"
 label = "windows"
 value = "#E5E7EB"
 border = "#4B5563"
@@ -100,6 +101,7 @@ renderer = "auto"
 padding_right = 3
 align = "top"
 color_mode = "gradient"
+color = ""
 gradient = ["#38BDF8", "#818CF8"]
 
 [layout]
@@ -124,6 +126,7 @@ weather_city = ""
 weather_units = "C"
 countdown_label = "New Year"
 countdown_target = "2027-01-01"
+custom_quote = ""
 hide_virtual_disks = true
 
 [[sections]]

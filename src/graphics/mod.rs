@@ -127,7 +127,8 @@ fn render_text_logo(
     colors: &ColorConfig,
     mode: ColorMode,
 ) -> RenderedLogo {
-    let raw_lines: Vec<&str> = art.lines().collect();
+    let cleaned = art.strip_prefix('\u{feff}').unwrap_or(art);
+    let raw_lines: Vec<&str> = cleaned.lines().collect();
     if raw_lines.is_empty() {
         return RenderedLogo::empty();
     }
@@ -143,15 +144,22 @@ fn render_text_logo(
         vec![parse_color(&colors.primary), parse_color(&colors.secondary)]
     };
 
-    let primary = parse_color(&colors.primary);
+    let solid_rgb = if !logo_cfg.color.trim().is_empty()
+        && !logo_cfg.color.eq_ignore_ascii_case("accent")
+        && !logo_cfg.color.eq_ignore_ascii_case("primary")
+    {
+        parse_color(&logo_cfg.color)
+    } else {
+        parse_color(&colors.primary)
+    };
     let total_lines = raw_lines.len().max(1);
     let mut styled_lines = Vec::with_capacity(raw_lines.len());
 
     for (idx, line) in raw_lines.iter().enumerate() {
         let rendered = if (has_ansi && color_mode == "original") || mode == ColorMode::None {
             (*line).to_string()
-        } else if color_mode == "theme" {
-            style_fg(line, primary, mode)
+        } else if color_mode == "theme" || color_mode == "solid" {
+            style_fg(line, solid_rgb, mode)
         } else {
             let t = idx as f32 / (total_lines.saturating_sub(1).max(1)) as f32;
             let row_start = interpolate_gradient(&stops, (t * 0.6).clamp(0.0, 1.0));

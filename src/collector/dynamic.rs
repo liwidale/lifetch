@@ -65,13 +65,16 @@ pub fn collect_weather(opts: &ModulesOptions, timeout_ms: u64) -> Option<ModuleD
 }
 
 pub fn collect_quote(opts: &ModulesOptions) -> Option<ModuleData> {
-    if opts.quotes.is_empty() {
+    let chosen = if !opts.custom_quote.trim().is_empty() {
+        opts.custom_quote.trim().to_string()
+    } else if !opts.quotes.is_empty() {
+        let today = Local::now().ordinal() as usize;
+        opts.quotes[today % opts.quotes.len()].clone()
+    } else {
         return None;
-    }
-    let today = Local::now().ordinal() as usize;
-    let chosen = &opts.quotes[today % opts.quotes.len()];
+    };
     let mut fields = BTreeMap::new();
-    fields.insert("text".into(), chosen.clone());
+    fields.insert("text".into(), chosen);
     Some(ModuleData::new("quote", "Quote", "{text}", fields))
 }
 

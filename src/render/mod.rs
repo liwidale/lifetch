@@ -3,12 +3,14 @@ pub mod export;
 pub mod icons;
 
 use std::collections::BTreeMap;
+use std::io::{self, IsTerminal};
 
 use crate::collector::{CollectStatus, CollectionResult, ModuleData};
 use crate::config::schema::{Config, LayoutConfig, ModuleSpec};
 use crate::graphics::{load_logo, RenderedLogo};
 use crate::render::color::{
-    colorize_gradient_line, parse_color, style_bold_fg, style_fg, visible_width, ColorMode, Rgb,
+    colorize_gradient_line, parse_color, style_bold_fg, style_fg, truncate_ansi, visible_width,
+    ColorMode, Rgb,
 };
 use crate::render::icons::{icon_for, IconPack};
 use crate::template::render_template;
@@ -81,6 +83,21 @@ pub fn render_fetch(
     embedded_logo_art: Option<&str>,
     allow_sixel: bool,
 ) -> RenderedOutput {
+    let term_cols = if io::stdout().is_terminal() {
+        crossterm::terminal::size().ok().map(|(w, _)| w as usize)
+    } else {
+        None
+    };
+    render_fetch_with_width(config, collected, embedded_logo_art, allow_sixel, term_cols)
+}
+
+pub fn render_fetch_with_width(
+    config: &Config,
+    collected: &CollectionResult,
+    embedded_logo_art: Option<&str>,
+    allow_sixel: bool,
+    max_total_cols: Option<usize>,
+) -> RenderedOutput {
     let mode = ColorMode::resolve(&config.general.color_mode);
     let icon_pack = IconPack::parse(&config.general.icon_pack);
 
@@ -88,10 +105,58 @@ pub fn render_fetch(
     if !allow_sixel && (logo_cfg.renderer == "auto" || logo_cfg.renderer == "sixel") {
         logo_cfg.renderer = "halfblock".to_string();
     }
-    let logo = load_logo(&logo_cfg, &config.colors, mode, embedded_logo_art);
+    let mut logo = load_logo(&logo_cfg, &config.colors, mode, embedded_logo_art);
 
-    let info_lines = build_info_lines(config, collected, icon_pack, mode);
-    combine_layout(&logo, &info_lines, config)
+    let mut effective_cfg = config.clone();
+    if let Some(term_w) = max_total_cols.filter(|&w| w >= 20) {
+        if !logo.lines.is_empty() && logo.width > term_w {
+            logo.lines = logo
+                .lines
+                .iter()
+                .map(|l| truncate_ansi(l, term_w))
+                .collect();
+            logo.width = logo
+                .lines
+                .iter()
+                .map(|l| visible_width(l))
+                .max()
+                .unwrap_or(0);
+        }
+
+        let pos = effective_cfg.logo.position.to_ascii_lowercase();
+        let side_by_side = (pos == "left" || pos == "right") && !logo.is_empty();
+        if side_by_side {
+            let needed_logo = logo.width + effective_cfg.logo.padding_right;
+            let remaining = term_w.saturating_sub(needed_logo);
+            if remaining < 48 {
+                // Stack wide logos above info cards so terminal wrapping never breaks borders.
+                effective_cfg.logo.position = "top".to_string();
+                let cap = effective_cfg
+                    .layout
+                    .max_width
+                    .map(|m| m.min(term_w))
+                    .unwrap_or(term_w);
+                effective_cfg.layout.max_width = Some(cap);
+            } else {
+                let cap = effective_cfg
+                    .layout
+                    .max_width
+                    .map(|m| m.min(remaining))
+                    .unwrap_or(remaining);
+                effective_cfg.layout.max_width = Some(cap);
+            }
+        } else {
+            let cap = effective_cfg
+                .layout
+                .max_width
+                .map(|m| m.min(term_w))
+                .unwrap_or(term_w);
+            effective_cfg.layout.max_width = Some(cap);
+        }
+    }
+
+    let info_lines = build_info_lines(&effective_cfg, collected, icon_pack, mode);
+    combine_layout(&logo, &info_lines, &effective_cfg)
 }
 
 fn build_info_lines(
@@ -133,7 +198,15 @@ fn build_info_lines(
             ColorMode::None,
         );
         let hdr_len = visible_width(&raw_hdr);
-        let styled_hdr = if !grad_stops.is_empty() && mode != ColorMode::None {
+        let hdr_spec = config.colors.header.trim();
+        let styled_hdr = if !hdr_spec.is_empty() && !hdr_spec.eq_ignore_ascii_case("gradient") {
+            let rgb = if hdr_spec.eq_ignore_ascii_case("accent") {
+                accent_rgb
+            } else {
+                parse_color(hdr_spec)
+            };
+            style_bold_fg(&raw_hdr, rgb, mode)
+        } else if !grad_stops.is_empty() && mode != ColorMode::None {
             format!(
                 "\x1b[1m{}\x1b[0m",
                 colorize_gradient_line(&raw_hdr, &grad_stops, mode)
@@ -352,9 +425,10 @@ fn render_cards_layout(
 
         let v_styled = style_fg(bc.v, border_rgb, mode);
         for row in rows {
-            let rw = visible_width(&row);
+            let fitted = truncate_ansi(&row, inner_w);
+            let rw = visible_width(&fitted);
             let pad = inner_w.saturating_sub(rw);
-            lines.push(format!("{v_styled} {}{} {v_styled}", row, " ".repeat(pad)));
+            lines.push(format!("{v_styled} {fitted}{} {v_styled}", " ".repeat(pad)));
         }
 
         let bottom = style_fg(
@@ -389,7 +463,13 @@ fn render_flat_layout(
                 lines.push(style_bold_fg(&t, accent_rgb, mode));
             }
         }
-        lines.extend(rows);
+        if let Some(cap) = layout.max_width {
+            for r in rows {
+                lines.push(truncate_ansi(&r, cap));
+            }
+        } else {
+            lines.extend(rows);
+        }
     }
     lines
 }
@@ -584,5 +664,37 @@ mod tests {
         assert!(!card_lines.is_empty());
         let first_w = card_lines[0];
         assert!(card_lines.iter().all(|&w| w == first_w));
+    }
+
+    #[test]
+    fn wide_braille_logo_never_exceeds_terminal_width() {
+        let cfg = Config::default();
+        let mut modules = BTreeMap::new();
+        let mut fields = BTreeMap::new();
+        fields.insert(
+            "name".into(),
+            "Windows 11 Enterprise 23H2 (Build 22631.7219) x86_64".into(),
+        );
+        let os = ModuleData::new("os", "OS", "{name}", fields);
+        modules.insert(
+            "os".into(),
+            CollectedModule {
+                id: "os".into(),
+                data: Some(os),
+                duration_ms: 1.0,
+                cache_status: CacheStatus::Miss,
+                status: CollectStatus::Ok,
+            },
+        );
+        let collected = CollectionResult {
+            username: "Administrator".into(),
+            hostname: "KERNELOS-PC".into(),
+            modules,
+            total_ms: 1.0,
+        };
+        let wide_braille = format!("{}\n{}", "⣿".repeat(68), "⣿".repeat(68));
+        let rendered =
+            render_fetch_with_width(&cfg, &collected, Some(&wide_braille), false, Some(100));
+        assert!(rendered.lines.iter().all(|l| visible_width(l) <= 100));
     }
 }
